@@ -14,7 +14,8 @@ ER_EIP:             db  "?","?","?","?","?","?","?","?",0ah,0dh
                     
 ACPI_RSDP_addr:     dd  0
 ACPI_VER:           db  'N'
-                    
+ACPI_SIGN:          db  6 dup(0)
+                    db 0
                        
 Clock_INFO:         db  0,"Clock infomation",0ah,0dh,0                    
 
@@ -55,8 +56,12 @@ BUS_Freq:           dw  0
                     db   "Serial Port DEBUG is Enabled.", 0ah,0dh,0
     SDB_VADDR:      db   "Video address Base:"
     SDB_TEMP:       db   8 dup (0),0ah,0dh,0
-    SDB_NORSDP:     db   "RSDP NOT FOUND." ,0ah,0dh,0
-    SDB_AADDR:      db   "ACPI RSDP Found in:",0
+    SDB_EBDA:       db   "FOUND EBDA AT:",0
+    SDB_SERHEBDA:   db   "Searching RSDP in EBDA..." ,0
+    SDB_NORSDP:     db   "RSDP NOT FOUND THERE." ,0ah,0dh,0
+    SDB_SERHMRSDP:  db   "Searching RSDP in High Mem..." ,0
+    SDB_AADDR:      db   "RSDP Found in:",0
+    SDB_OEMID:      db   "ACPI OEMID IS:",0
     SDB_UD:         db   "#UD",0
     SDB_GP:         db   "#GP",0
     SDB_DF:         db   "#DF",0
