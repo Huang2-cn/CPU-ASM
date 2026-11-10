@@ -137,6 +137,10 @@ Win_Initialize:
         call create_win
         mov esi,win_func_info       ;创建Func_info窗口
         call create_win
+        
+        mov al,0B0h
+        call [clean_screen]
+        prints 0fch,0b0h,VERSION
     popad
 ret
 create_win:         ;创建一个窗口,esi指向窗口属性

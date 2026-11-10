@@ -179,12 +179,6 @@ pop esi
     call printstr_back
 %endmacro
 
-%macro print_nocheck 3       ;格式:prints 前景色,背景色,字符串地址(忽略是否允许输出)
-    mov al,%1
-    mov ah,%2
-    mov esi,%3
-    call pstr_nocheck
-%endmacro
 
 %macro fill_rectangle 5     ;格式:fill_rectangle 颜色,起始x,起始y,长度,宽度
     mov al,%1
