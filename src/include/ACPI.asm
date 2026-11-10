@@ -86,6 +86,17 @@ ret
             cmp eax,0
             je acpi_not_found
             found_acpi:
-            
+                mov esi,ACPI_RSDP_addr
+                mov al,[esi+15]
+                mov [ACPI_VER],al
+                
+                %if serial_debug = 1
+                    call hex2ascii
+                    mov [SDB_ACPIVER],ax
+                    serial_print SDB_ACPIV
+                %endif
+            jmp acpi_finish
             acpi_not_found:
+            
+            acpi_finish:
                 

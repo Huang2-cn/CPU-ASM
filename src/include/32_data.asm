@@ -62,6 +62,8 @@ BUS_Freq:           dw  0
     SDB_SERHMRSDP:  db   "Searching RSDP in High Mem..." ,0
     SDB_AADDR:      db   "RSDP Found in:",0
     SDB_OEMID:      db   "ACPI OEMID IS:",0
+    SDB_ACPIV:      db   "ACPI Ver."
+    SDB_ACPIVER:    db   0,0,0
     SDB_UD:         db   "#UD",0
     SDB_GP:         db   "#GP",0
     SDB_DF:         db   "#DF",0
