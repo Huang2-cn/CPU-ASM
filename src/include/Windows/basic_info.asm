@@ -78,10 +78,11 @@ CPU_Dis_Model:      dw  0
 CPU_Dis_Family:     dw  0
                     db  "   Stepping:  "
 CPU_Stepping:       db  0
+                    db  0
 CPU_TECH_Info:      db  "     Technology: "
-CPU_TECH:           db  16 dup (0) 
+CPU_TECH:           db  32 dup (0) 
                     db  0
 
 CPU_CODE_NAME_Info: db  0,"Code name: "
 CPU_CODE_NAME:      db  "Unknown Code name."
-                    db  16 dup (0)
+                    db  64 dup (0)

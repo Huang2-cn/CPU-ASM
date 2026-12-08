@@ -12,10 +12,6 @@ ER_EIP:             db  "?","?","?","?","?","?","?","?",0ah,0dh
                     db  0
                     
                     
-ACPI_RSDP_addr:     dd  0
-ACPI_VER:           db  'N'
-ACPI_SIGN:          db  6 dup(0)
-                    db 0
                        
 Clock_INFO:         db  0,"Clock infomation",0ah,0dh,0                    
 
@@ -46,7 +42,8 @@ Multi_Freq:         db  0
 BUS_Freq:           dw  0
 
    
-%include "Driver\Video\Video_data.asm"         
+%include "Driver\Video\Video_data.asm"   
+%include "Driver\Power\ACPI_data.asm"         
 %include "Intel_data.asm"
 %include "AMD_data.asm"
 %if serial_debug = 1
@@ -56,14 +53,6 @@ BUS_Freq:           dw  0
                     db   "Serial Port DEBUG is Enabled.", 0ah,0dh,0
     SDB_VADDR:      db   "Video address Base:"
     SDB_TEMP:       db   8 dup (0),0ah,0dh,0
-    SDB_EBDA:       db   "FOUND EBDA AT:",0
-    SDB_SERHEBDA:   db   "Searching RSDP in EBDA..." ,0
-    SDB_NORSDP:     db   "RSDP NOT FOUND THERE." ,0ah,0dh,0
-    SDB_SERHMRSDP:  db   "Searching RSDP in High Mem..." ,0
-    SDB_AADDR:      db   "RSDP Found in:",0
-    SDB_OEMID:      db   "ACPI OEMID IS:",0
-    SDB_ACPIV:      db   "ACPI Ver."
-    SDB_ACPIVER:    db   0,0,0
     SDB_UD:         db   "#UD",0
     SDB_GP:         db   "#GP",0
     SDB_DF:         db   "#DF",0
@@ -97,5 +86,6 @@ BUS_Freq:           dw  0
     SDB_SUC:        db   "Succeed." ,0ah,0dh,0
     SDB_FAIL:       db   "Fail."            
     SDB_NEXT_LINE:  db   0ah,0dh,0
+    SDB_TSTR:       db   "Test String." ,0ah,0dh,0
 %endif
             

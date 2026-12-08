@@ -3,7 +3,7 @@ section .text
 %include "display_CPU.asm"
 %include "CPU_Intel.asm"
 %include "CPU_AMD.asm"
-
+%include 'Driver\Power\ACPI.asm'
 
     serial_out:                 ;串口输出字符串,esi指向字符串
         push dx

@@ -3,7 +3,7 @@ section .text
 
 
 vfun_err:
-    jmp $
+    ret
     
     
 %include "Driver\Video\Video_800_256.asm"

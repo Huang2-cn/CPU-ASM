@@ -283,12 +283,18 @@ section .text
             
         INT_MOUSE:          ;鼠标中断
             pushad
-            xor eax,eax
+            
             xor ebx,ebx
             in al,60h
             je MOUSE_IRET
 
         MOUSE_IRET:
+            %if serial_debug = 1
+                serial_print SDB_INT
+                serial_print SDB_MOUSE
+                serial_print SDB_OCC
+            %endif
+            xor eax,eax
             mov al,01100100b    ;OCW2，手动指定IRQ最低优先级(IRQ4)，EOI
             out 0a0h,al         ;从8259A的控制端口
             mov al,01100010b    ;OCW2，手动指定IRQ最低优先级(IRQ2)，EOI

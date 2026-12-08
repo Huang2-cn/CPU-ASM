@@ -72,7 +72,6 @@ Calc_Intel_Dis_Model:   ;计算Intel_Display_Model
                     inc esi
                 cmp al,0
                 jne EIF_TECH
-            jmp exam_Intel_model_s
             Intel_Unknown_code_name:
                
                

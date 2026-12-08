@@ -81,6 +81,7 @@ main_32:
                     serial_print compile_info
                     serial_print SDB_NEXT_LINE
                 %endif
+            xor bl,bl
             mov al,00110110b    ;通道0, 读写高低字节, 模式3(方波), 二进制
             out 43h,al          ;发送控制字到 PIT 控制端口
             mov ax,59255        ;分频值
@@ -90,6 +91,9 @@ main_32:
             mov al,0ADh         ;暂时禁用键盘
             out 64h,al
             mouse_resend:       ;重发跳转到这
+            inc bl
+            cmp bl,4                    ;若失败3次
+            jae mouse_fail               ;放弃
             call test_keyboard
             mov al,60h
             out 64h,al          ;表示接下来会发送一个数据字节
@@ -103,6 +107,7 @@ main_32:
             mov al,0f4h
             out 60h,al          ;激活鼠标电路
             test_mouse:
+                inc bl
                 in al,64h
                 test al,1b
                 je test_mouse
@@ -111,11 +116,9 @@ main_32:
                 je mouse_ack
                 cmp al,0feh
                 je mouse_resend
-                cmp bl,3                    ;若失败3次
-                jae mouse_fail               ;放弃
-                inc bl
                 jmp mouse_resend             ;要求重发
             mouse_ack:                
+            
             %if serial_debug = 1
                 serial_print SDB_MOUSE_OK
             %endif
@@ -125,12 +128,14 @@ main_32:
             %include "set_8259.asm"
                 call load_driver_1024_256
                     cmp eax,1           ;判断设定是否成功
-                jne FINISH_LOAD_DRIVER
+                jne FINISH_LOAD_Video_DRIVER
                 call load_driver_16BPP
                     cmp eax,1
-                jne FINISH_LOAD_DRIVER
+                jne FINISH_LOAD_Video_DRIVER
                 call load_driver_800_256
-            FINISH_LOAD_DRIVER:
+                    cmp eax,1
+                jne skip_video
+            FINISH_LOAD_Video_DRIVER:
                 %if serial_debug = 1
                     pushad
                         mov eax,[video_base_addr]
@@ -139,8 +144,9 @@ main_32:
                         serial_print SDB_VADDR
                     popad
                 %endif
-            %include 'ACPI.asm'
             call Win_Initialize ;初始化窗口管理系统
+            skip_video:
+            call init_ACPI      ;初始化ACPI
             sti                 ;启用中断
             %include "set_cpu.asm"
         endian:

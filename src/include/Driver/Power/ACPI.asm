@@ -1,0 +1,222 @@
+;查找RSDP
+fake_rsdp:
+        loop search_rsdp
+NO_RSDP:
+        mov eax,0
+ret
+search_rsdp:       ;专有方法，不保留现场。
+    add edi,10h    ;该标志始终16字节对齐
+    cmp dword [edi],'RSD '  ;比较当前指向内存是否是RSDP标志
+    je found_rsdp
+    loop search_rsdp
+                
+    %if serial_debug = 1
+        pushad
+        serial_print SDB_NORSDP
+        popad
+    %endif
+        jmp NO_RSDP
+            found_rsdp:
+                cmp dword [edi+4],'PTR '     ;确认是否是真的RSDP标志
+                jne fake_rsdp              ;不是则重新搜索
+                pushad
+                    ;校验和
+                    xor eax,eax
+                    mov ecx,20d
+                    rsdp_checksum:
+                        add al,[edi]
+                        inc edi
+                    loop rsdp_checksum
+                    cmp al,0        ;<━━━━━━┓
+                popad               ;       ┃
+                jne fake_rsdp     ;依赖cmp al,0，中间不要加别的代码
+                mov [ACPI_RSDP_addr],edi     ;保存RSDP地址
+                mov eax,[edi+9]
+                mov [ACPI_SIGN],eax
+                mov ax,[edi+13]
+                mov [ACPI_SIGN+4],ax
+                %if serial_debug = 1
+                    pushad
+                    serial_print SDB_AADDR
+                    mov eax,[ACPI_RSDP_addr]
+                    mov esi,SDB_TEMP
+                    call dword_hex
+                    serial_print SDB_TEMP
+                    serial_print SDB_OEMID
+                    serial_print ACPI_SIGN
+                    serial_print SDB_NEXT_LINE
+                    popad
+                %endif
+        mov eax,1
+ret
+    
+    
+    init_ACPI: 
+        pushad
+            xor eax,eax
+            mov ax,[40eh]
+            cmp ax,0
+            je no_EBDA
+                shl eax,4
+                %if serial_debug = 1
+                    pushad
+                    serial_print SDB_EBDA
+                    mov esi,SDB_TEMP
+                    call dword_hex
+                    serial_print SDB_TEMP
+                    serial_print SDB_SERHEBDA
+                    popad
+                %endif
+                mov edi,eax
+                sub edi,10h
+                mov ecx,40h
+                call search_rsdp
+                cmp eax,0
+                jne found_acpi
+            no_EBDA:
+            %if serial_debug = 1
+            pushad
+                serial_print SDB_SERHMRSDP
+            popad
+            %endif
+            mov edi,0xDFFF0    ;首次自增后为起始地址0E0000h
+            mov ecx,2000h      ;搜索范围为0E0000h到0FFFFFh,共20000h字节，由于该标志16字节对齐，每次自增10
+            call search_rsdp
+            cmp eax,0
+            je acpi_not_found
+            found_acpi:
+                mov esi,[ACPI_RSDP_addr]
+                mov al,[esi+15]
+                mov [ACPI_VER],al
+                
+                %if serial_debug = 1
+                pushad
+                    call hex2ascii
+                    mov [SDB_ACPIVER],ax
+                    serial_print SDB_ACPIV
+                popad
+                %endif
+                cmp al,2            ;看ACPI版本大于2吗
+                jnae use_rsdt
+                ;尝试xsdt
+                    mov ecx,[esi+20]        ;长度
+                    cmp ecx,2048
+                    ja use_rsdt
+                    cmp ecx,36
+                    jnae use_rsdt           ;就你小子让我ecx跑了0ffffffffh次？
+                    mov edi,esi
+                    xor al,al
+                    ext_rsdp_checksum:
+                        add al,[edi]
+                        inc edi
+                    loop ext_rsdp_checksum
+                    cmp al,0
+                    jne use_rsdt
+                    mov eax,[esi+28]
+                    cmp eax,0                ;超了32位寻址！
+                    jne use_rsdt
+                    mov esi,[esi+24]
+                    mov [ACPI_XSDT_ADDR],esi
+                    mov eax,[esi]           
+                    cmp eax,'XSDT'
+                    jne use_rsdt             ;无有效签名
+                    mov ecx,[esi+4]          ;长度
+                    cmp ecx,2048
+                    ja use_rsdt
+                    cmp ecx,44               ;xsdt不会小于44Byte
+                    jnae use_rsdt           
+                    mov edi,esi
+                    xor al,al
+                    xsdt_checksum:
+                        add al,[edi]
+                        inc edi
+                    loop xsdt_checksum
+                    cmp al,0
+                    jne use_rsdt
+                    %if serial_debug = 1
+                    pushad
+                        mov eax,[esi+0ah]
+                        mov [SDB_XSDT_OEMID],eax
+                        mov ax,[esi+0eh]
+                        mov [SDB_XSDT_OEMID+4],ax
+                        serial_print SDB_XSDT
+                    popad
+                    %endif
+                    
+                    mov eax,[esi+28h]
+                    cmp eax,0           
+                    jne use_rsdt        ;超寻址范围
+                    mov esi,[esi+24h]
+                    call process_FADT
+                    jmp acpi_finish
+                use_rsdt:
+                    mov esi,[ACPI_RSDP_addr]
+                
+                    jmp acpi_finish
+                acpi_not_found:
+                
+                    jmp acpi_finish
+                process_FADT:           ;esi=FADT地址，成功返回0，结果会写入数据段
+                pushad
+                    cmp [esi],Dword 'FACP'
+                    jne p_FADT_err          ;签名不合法
+                    mov ecx,[esi+4]
+                    cmp ecx,74h
+                    jnae p_FADT_err
+                    cmp ecx,2048
+                    jae p_FADT_err          ;长度不合法
+                    mov edi,esi
+                    xor al,al
+                    FADT_checksum:
+                        add al,[edi]
+                        inc edi
+                    loop FADT_checksum
+                    cmp al,0
+                    jne p_FADT_err
+                    %if serial_debug = 1
+                    pushad
+                        mov eax,[esi+0ah]
+                        mov [SDB_FADT_OEMID],eax
+                        mov ax,[esi+0eh]
+                        mov [SDB_FADT_OEMID+4],ax
+                        serial_print SDB_FADT
+                    popad
+                    %endif
+                    mov al,[esi+59h]
+                    cmp al,2
+                    jnae p_FADT_err     ;如果寄存器长度小于2就有问题
+                    mov eax,[esi+40h]
+                    mov [ACPI_PM1a_CNT_BLK],eax
+                    mov eax,[esi+44h]
+                    mov [ACPI_PM1b_CNT_BLK],eax
+                    mov eax,[esi+8ch]
+                    cmp eax,0
+                    jne X_DSDT_Unusable
+                    mov eax,[esi+8ch+4]
+                    cmp eax,0
+                    jne Process_DSDT
+                    X_DSDT_Unusable:
+                    mov esi,[esi+28h]
+                    ;解析DSDT
+                    Process_DSDT:
+                    cmp [esi],dword 'DSDT'
+                    jne p_FADT_err
+                    %if serial_debug = 1
+                    pushad
+                        mov eax,[esi+0ah]
+                        mov [SDB_DSDT_OEMID],eax
+                        mov ax,[esi+0eh]
+                        mov [SDB_DSDT_OEMID+4],ax
+                        serial_print SDB_DSDT
+                    popad
+                    %endif
+                popad
+                mov eax,0
+                ret
+                p_FADT_err:
+                popad
+                mov eax,1
+                ret
+                acpi_finish:
+                popad
+            ret

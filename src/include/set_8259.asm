@@ -26,6 +26,12 @@ section .text
             lidt [idtr]         ;加载IDT表
             xor ebx,ebx         ;ebx清零
             
-            
+                        
+            mov al,34h
+            out 43h,al
+            mov ax,1193
+            out 40h,al
+            mov al,ah
+            out 40h,al
             
             
