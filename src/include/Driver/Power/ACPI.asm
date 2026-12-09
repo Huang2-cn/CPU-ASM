@@ -189,18 +189,33 @@ ret
                     mov [ACPI_PM1a_CNT_BLK],eax
                     mov eax,[esi+44h]
                     mov [ACPI_PM1b_CNT_BLK],eax
-                    mov eax,[esi+8ch]
-                    cmp eax,0
-                    jne X_DSDT_Unusable
                     mov eax,[esi+8ch+4]
                     cmp eax,0
-                    jne Process_DSDT
+                    jne X_DSDT_Unusable
+                    mov eax,[esi+8ch]
+                    cmp eax,400h        ;你总不能在IVT里吧
+                    jnae Process_DSDT
                     X_DSDT_Unusable:
-                    mov esi,[esi+28h]
+                    mov eax,[esi+28h]
                     ;解析DSDT
                     Process_DSDT:
+                    mov esi,eax
                     cmp [esi],dword 'DSDT'
                     jne p_FADT_err
+                    mov ecx,[esi+4]
+                    cmp ecx,2Ah         ;找S5的前提是有S5，所以纯24的表虽然合法也不要
+                    jnae p_FADT_err
+                    cmp ecx,2*1024*1024 ;2MB
+                    ja p_FADT_err
+                    mov edi,esi
+                    xor al,al
+                    DSDT_checksum:
+                        add al,[edi]
+                        inc edi
+                    loop DSDT_checksum
+                    cmp al,0
+                    jne p_FADT_err
+                    
                     %if serial_debug = 1
                     pushad
                         mov eax,[esi+0ah]
@@ -210,6 +225,28 @@ ret
                         serial_print SDB_DSDT
                     popad
                     %endif
+                    mov ecx,[esi+4]
+                    sub ecx,29h
+                    mov edi,esi
+                    add edi,24h
+                    ACPI_Search_S5:
+                        cmp [edi],dword 535F5C08h
+                        jne ASS5_next           ;不优雅的缩写
+                        cmp [edi+4],word 5F35h
+                        je ASS5_found
+                    ASS5_next:
+                        ;没找到
+                    inc edi
+                    loop ACPI_Search_S5
+                        jmp p_FADT_err
+                    ASS5_found:
+                        ;找到了
+                        ;解析等会补
+                        %if serial_debug = 1
+                        pushad
+                            serial_print SDB_FOUND_S5
+                        popad
+                        %endif
                 popad
                 mov eax,0
                 ret

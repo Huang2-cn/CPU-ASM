@@ -5,7 +5,7 @@ enable_beep equ 1        ;启用蜂鸣器,1=启用
 serial_debug equ 1       ;串口调试,1=启用
 serial_port equ 3f8h     ;串口调试端口，3F8=COM1
 
-%if serial_debug = 1
+%if serial_debug = 1        ;如果下次发布还是没关调试还是自裁罢（难视
     %warning "NOW IS A DEBUG VERSION, PLEASE DO NOT RELEASE!!!"
     %warning "NOW IS A DEBUG VERSION, PLEASE DO NOT RELEASE!!!"
     %warning "NOW IS A DEBUG VERSION, PLEASE DO NOT RELEASE!!!"

@@ -78,7 +78,6 @@ CPU_Dis_Model:      dw  0
 CPU_Dis_Family:     dw  0
                     db  "   Stepping:  "
 CPU_Stepping:       db  0
-                    db  0
 CPU_TECH_Info:      db  "     Technology: "
 CPU_TECH:           db  32 dup (0) 
                     db  0

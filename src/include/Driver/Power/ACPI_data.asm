@@ -5,8 +5,8 @@ ACPI_SIGN:          db  6 dup(0)
                     db 0
 ACPI_XSDT_ADDR:     dd 0
 ACPI_DSDT_ADDR:     dd 0
-ACPI_PM1a_CNT_BLK:  dw 0
-ACPI_PM1b_CNT_BLK:  dw 0
+ACPI_PM1a_CNT_BLK:  dd 0
+ACPI_PM1b_CNT_BLK:  dd 0
 
 %if serial_debug = 1
     ;如启用了串口调试的数据
@@ -25,4 +25,5 @@ ACPI_PM1b_CNT_BLK:  dw 0
     SDB_FADT_OEMID: db   6 dup (0),0ah,0dh,0
     SDB_DSDT:       db   "Found DSDT,Sign as:"
     SDB_DSDT_OEMID: db   6 dup (0),0ah,0dh,0
+    SDB_FOUND_S5:   db   "-\_S5_ Found!!! ACPI Enable!",0ah,0dh,0
 %endif

@@ -289,7 +289,7 @@ section .text
             je MOUSE_IRET
 
         MOUSE_IRET:
-            %if serial_debug = 1
+            %if serial_debug = 114514           ;谁开谁是大傻逼
                 serial_print SDB_INT
                 serial_print SDB_MOUSE
                 serial_print SDB_OCC
