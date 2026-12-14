@@ -150,6 +150,9 @@ main_32:
             sti                 ;启用中断
             %include "set_cpu.asm"
         endian:
+            xor eax,eax
+            mov [print_X],eax
+            mov [print_Y],eax
             prints 0ffh,0fh,stopped_msg
         stop:
             hlt

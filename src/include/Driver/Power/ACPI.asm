@@ -226,13 +226,15 @@ ret
                     popad
                     %endif
                     mov ecx,[esi+4]
-                    sub ecx,29h
+                    sub ecx,27h
                     mov edi,esi
                     add edi,24h
                     ACPI_Search_S5:
-                        cmp [edi],dword 535F5C08h
+                        cmp [edi],dword 5F35535Fh
                         jne ASS5_next           ;不优雅的缩写
-                        cmp [edi+4],word 5F35h
+                        cmp [edi-1],byte 08h
+                        je ASS5_found
+                        cmp [edi-2],word 5C08h
                         je ASS5_found
                     ASS5_next:
                         ;没找到
@@ -240,13 +242,15 @@ ret
                     loop ACPI_Search_S5
                         jmp p_FADT_err
                     ASS5_found:
-                        ;找到了
-                        ;解析等会补
-                        %if serial_debug = 1
+                    ;找到了
+                    call ACPI_DECODE_S
+                    mov [ACPI_S5_TYPa],al
+                    mov [ACPI_S5_TYPb],ah
+                    %if serial_debug = 1
                         pushad
                             serial_print SDB_FOUND_S5
                         popad
-                        %endif
+                    %endif
                 popad
                 mov eax,0
                 ret
@@ -256,4 +260,38 @@ ret
                 ret
                 acpi_finish:
                 popad
+            ret
+            ACPI_DECODE_S:     ;传入：edi=S地址，无论是S几,返回al=a，ah=b(不存在为垃圾值,失败为5,完全失败eax=-1,否则eax高位为0)
+                push ebx
+                push edi
+                xor eax,eax
+                    mov bl,[edi+5h]
+                    shr bl,6
+                    inc bl
+                    movzx ebx,bl
+                    mov al,[edi+ebx+5h]
+                    cmp al,02h
+                    jnae ACPI_DS_Fail
+                    mov al,[edi+ebx+6h]
+                    cmp al,0Ah
+                    jne ACPI_DS_Verify_a
+                        mov al,[edi+ebx+7h]
+                        inc ebx
+                    ACPI_DS_Verify_a:
+                        cmp al,7
+                        ja ACPI_DS_Fail         ;TYPa都坏了那还玩球
+                    mov ah,[edi+ebx+07h]
+                    cmp ah,0Ah
+                    jne ACPI_DS_Verify_b
+                        mov ah,[edi+ebx+08h]
+                    ACPI_DS_Verify_b:
+                        cmp ah,7
+                        jna ACPI_DS_Suc
+                            mov ah,5
+                    jmp ACPI_DS_Suc
+                ACPI_DS_Fail:
+                    mov eax,-1
+                ACPI_DS_Suc:
+                pop edi
+                pop ebx
             ret
