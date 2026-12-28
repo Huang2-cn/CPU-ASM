@@ -59,8 +59,15 @@
             pop eax
             push eax
             cmpstr CPUVendor,Intel,Intel_CPU
+            cmpstr CPUVendor,Intel_BUGID,Intel_CPU
             cmpstr CPUVendor,AMD,AMD_CPU
-            
+            cmpstr CPUVendor,Hygon,Hygon_CPU            ;见AMD分支
+            cmpstr CPUVendor,VIA,VIA_CPU
+            cmpstr CPUVendor,Zhaoxin,Zhaoxin_CPU        ;见VIA分支
+            cmpstr CPUVendor,IDT,ZIT_CPU                ;见VIA分支
+            cmpstr CPUVendor,Cyrix,Cyrix_CPU            
+            ;未知CPU:
+            copystr Vendor_name,CPUVendor            
             
     Corp_Process_fin:
     
@@ -69,9 +76,7 @@
                 serial_print SDB_NEXT_LINE
             %endif
     
-;    call dis_window_basic_info
-;    call dis_window_function_info
-;    call dis_window_clock_info
+
     beeping:
     %if enable_beep = 1
         sound #g3,1,0
@@ -85,8 +90,6 @@
         sound d4,1,2
         sound g3,1,0
     %endif
-        ;添加字符串控件在这里就有效
-        
 
     dis_freq:   
         sti

@@ -1,4 +1,3 @@
-section .text
 palette_data:
 	;颜色 00h: 
 	db 000h, 000h, 000h 

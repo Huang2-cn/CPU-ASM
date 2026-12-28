@@ -13,7 +13,7 @@ TSC_COUNT:          db  0
 BCLK_Y:             dd  0
 CPUVendor:          dd  0,0,0
                     db  0
-        align 8,db 0                     ;将IDT对其到8字节以提升CPU访问效率
+        db ((8 - (($ - $$) % 8)) % 8) dup(0)                     ;将IDT对其到8字节以提升CPU访问效率
     idt:
         db 2048 dup(0)              ;初始化中断描述符表空间
     temp:           db  128 dup (0)   

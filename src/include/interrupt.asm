@@ -1,4 +1,3 @@
-section .text
     set_idt_gate:                       ;设置中断描述符，eax为中断向量号，edx为中断目标代码地址
                                         ;中断向量号*8即为该描述符的地址                    
         push ebx                        ;保存寄存器的值
@@ -195,7 +194,7 @@ section .text
                 serial_print SDB_GP
                 serial_print SDB_OCC
             %endif        
-            SUB ESP,4h
+            ADD ESP,4h
             mov ax,[Reading_MSR]
             cmp ax,0
             jne testing_MSR
@@ -243,7 +242,7 @@ section .text
                 serial_print SDB_DF
                 serial_print SDB_OCC
             %endif        
-            SUB ESP,4h
+            ADD ESP,4h
             mov al,0E1h                     ;显示蓝屏
             call dword [clean_screen]
             pop ebx

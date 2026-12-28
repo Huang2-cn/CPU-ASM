@@ -1,26 +1,6 @@
-section .text
-global main_32
-%include "define.asm"
-[org 1000h]
-main_32:
-    [bits 16]
-    enter_32:
-        cli
-        
-        mov ax,90h 
-        mov es,ax
-        mov ax,0
-        mov ds,ax
-        mov [BOOTDISK],dl
-        lgdt [gdt_reg]
-        mov eax,cr0
-        or eax,1                                ;设置PE位
-        mov cr0,eax
-        jmp gdt_code-gdt_start:entered_32       ;跳转到32位代码并设置cs段选择子
-        ;以下是32位部分 
-        [bits 32]
-        %include "32_sub.asm"   ;常规子程序  
-    entered_32:   
+section .text32 vstart=Protect_liner align=1
+[bits 32] 
+    main_32:   
             mov ax,gdt_stack-gdt_start
             mov ss,ax
             mov ax,gdt_data-gdt_start
@@ -45,7 +25,7 @@ main_32:
                     add esi,4
                     jmp initialize_MEM
                 initialize_MEM_Finished:
-                mov [MEM_AVAILABLE],DWORD EMPTY_MEM_END         ;初始化可自由分配的内存位置
+                mov DWORD [MEM_AVAILABLE],EMPTY_MEM_END         ;初始化可自由分配的内存位置
             ;启用串口
             mov dx,serial_port+3
                                 ;LCR寄存器
@@ -147,8 +127,11 @@ main_32:
             call Win_Initialize ;初始化窗口管理系统
             skip_video:
             call init_ACPI      ;初始化ACPI
+            call init_APM
             sti                 ;启用中断
-            %include "set_cpu.asm"
+            %include "Detect_CPU\set_cpu.asm"
+            
+            
         endian:
             xor eax,eax
             mov [print_X],eax
@@ -158,10 +141,13 @@ main_32:
             hlt
         jmp stop
         
+;常规子程序 ==========================================================
+%include "32_sub.asm"   
 
-;中断处理程序==========================================================
 %include "interrupt.asm"
-section .data
+;中断处理程序
+
+
 ;数据部分=============================================================================
 %include "palette_data.asm"  ;調色板初始化用的數據
 %include "32_data.asm"
@@ -170,9 +156,6 @@ chars:
 ;ASCII字模
 %include "ASCII.asm"
 ;各种描述符
-%include "discribe_table.asm"
 %include "compile_info.asm"
-align 4
-DB 'ENDC'               ;结束标志，用于16位加载器
-;以下都将是待分配的内存空间，不需要加载,由程序进行初始化
-%include 'EMPTY_DATA.asm'
+
+

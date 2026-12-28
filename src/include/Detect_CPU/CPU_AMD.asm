@@ -1,6 +1,9 @@
 ;AMD CPU的专门区域
         AMD_CPU:
         copystr Vendor_name,AMD_Corp
+        jmp Calc_AMD_Dis_Model
+        Hygon_CPU:
+        copystr Vendor_name,Hygon_Corp
         Calc_AMD_Dis_Model:   ;计算AMD_Display_Family
             mov eax,1
             cpuid

@@ -1,4 +1,3 @@
-section .text
 stopped_msg:        db  "Halted.", 0ah,0dh,0
 GP_MSG:             db  "ERROR: Interrupt #GP OCCURED!",0ah,0dh,0
 UD_MSG:             db  "ERROR: Interrupt #UD OCCURED!",0ah,0dh,0
@@ -29,11 +28,7 @@ Support_MSR:        db  1
 Reading_MSR:        db  0
                     
                     
-                    
-Intel:              db  "GenuineIntel",0   
-Intel_Corp:         db  "Intel",0
-AMD:                db  "AuthenticAMD",0   
-AMD_Corp:           db  "AMD",0
+                  
 
 
 
@@ -43,9 +38,11 @@ BUS_Freq:           dw  0
 
    
 %include "Driver\Video\Video_data.asm"   
-%include "Driver\Power\ACPI_data.asm"         
-%include "Intel_data.asm"
-%include "AMD_data.asm"
+%include "Driver\Power\Power_data.asm"         
+%include "Detect_CPU\CPU_Intel_data.asm"
+%include "Detect_CPU\CPU_AMD_data.asm"
+%include "Detect_CPU\CPU_VIA_data.asm"
+%include "Detect_CPU\CPU_Cyrix_data.asm"
 %if serial_debug = 1
     ;如启用了串口调试的数据
     ;没事别在非0结尾的地方插东西!!!!!!!

@@ -246,6 +246,8 @@ ret
                     call ACPI_DECODE_S
                     mov [ACPI_S5_TYPa],al
                     mov [ACPI_S5_TYPb],ah
+                    mov [ACPI_Enabled],byte 67h
+                    
                     %if serial_debug = 1
                         pushad
                             serial_print SDB_FOUND_S5
@@ -279,7 +281,7 @@ ret
                         inc ebx
                     ACPI_DS_Verify_a:
                         cmp al,7
-                        ja ACPI_DS_Fail         ;TYPa都坏了那还玩球
+                        ja ACPI_DS_Fail         ;TYPa都坏了那还玩个脑袋
                     mov ah,[edi+ebx+07h]
                     cmp ah,0Ah
                     jne ACPI_DS_Verify_b
@@ -295,3 +297,28 @@ ret
                 pop edi
                 pop ebx
             ret
+            
+            
+            
+            shutdown_ACPI:
+                ;关机就不要保存现场了
+                cli
+                movzx eax,byte [ACPI_S5_TYPa]
+                shl eax,10
+                or eax,2000h 
+                
+                %if serial_debug = 1
+                    pushad
+                        serial_print SDB_SDOWN
+                    popad
+                %endif
+                mov edx,[ACPI_PM1a_CNT_BLK]
+                out dx,ax
+                mov edx,[ACPI_PM1b_CNT_BLK]
+                cmp edx,0
+                je shutdown_fallback
+                movzx eax,byte [ACPI_S5_TYPb]
+                shl eax,10
+                or eax,2000h 
+                out dx,ax
+                jmp shutdown_fallback

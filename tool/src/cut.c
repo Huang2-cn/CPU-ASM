@@ -19,21 +19,34 @@ int main(int argc, char *argv[]) {
 		return 2;
 	}
 
-	uint8_t buf[4];
-	long    endc_pos = -1;          /* 记录 "ENDC" 的起始位置 */
+	long    endc_pos = -1;          /* 记录最后一个 "ENDC" 的起始位置 */
+	long    size;
+	uint8_t *data;
 
-	/* -------- 4 字节为单位扫描 -------- */
-	while (1) {
-		long pos = ftell(fp);
-		size_t n = fread(buf, 1, 4, fp);
-		if (n != 4)
-			break;          /* 文件剩余不足 4 字节 */
-
-		/* 小端机器上 0x45 4E 44 43 就是 "ENDC" */
-		if (memcmp(buf, "ENDC", 4) == 0) {
-			endc_pos = pos;
-			break;
+	/* -------- 读入整个文件，从末尾倒序扫描 -------- */
+	fseek(fp, 0, SEEK_END);
+	size = ftell(fp);
+	if (size >= 4) {
+		data = (uint8_t *)malloc((size_t)size);
+		if (!data) {
+			perror("malloc");
+			fclose(fp);
+			return 2;
 		}
+		fseek(fp, 0, SEEK_SET);
+		if (fread(data, 1, (size_t)size, fp) != (size_t)size) {
+			perror("fread");
+			free(data);
+			fclose(fp);
+			return 2;
+		}
+		for (long pos = size - 4; pos >= 0; pos--) {
+			if (memcmp(data + pos, "ENDC", 4) == 0) {
+				endc_pos = pos;
+				break;
+			}
+		}
+		free(data);
 	}
 
 	/* -------- 未找到 ENDC -------- */
@@ -44,6 +57,7 @@ int main(int argc, char *argv[]) {
 	}
 
 	/* -------- 检查 ENDC 之后是否全为 0 -------- */
+	fseek(fp, endc_pos + 4, SEEK_SET);
 	int ch;
 	int all_zero = 1;
 	while ((ch = fgetc(fp)) != EOF) {

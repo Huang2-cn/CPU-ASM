@@ -1,5 +1,7 @@
+section .drv16
 load_driver_16BPP:
 pushad
+    pushf
     cli
     push bp
     push ds
@@ -7,7 +9,7 @@ pushad
     push gs
     push fs
     push si
-    mov bp,ss
+    mov bp,sp
     jmp gdt_code_16-gdt_start:set_video_16bpp
     set_video_16bpp:
     [bits 16]
@@ -20,14 +22,16 @@ pushad
         mov eax,cr0         ;临时回16位实模式
         and al,11111110b
         mov cr0,eax
-        jmp 100h:sv_16bpp-main_32
+        jmp drv16_seg:sv_16bpp-drv16_start
         sv_16bpp:
             xor eax,eax
             mov es,ax           
             mov ds,ax
             mov fs,ax
             mov gs,ax
+            mov ax,drv16_ss
             mov ss,ax
+            mov sp,drv16_sp
             mov ax,90h         ;存储VESA信息的段基址
             mov es,ax
             lidt [real_mode_idtr]   ;前面保存了实模式的IDT
@@ -57,6 +61,7 @@ pushad
             int 10h
             
 
+            mov sp,bp
             lgdt [gdt_reg]
             mov eax,cr0         ;返回32位保护模式
             or eax,1
@@ -64,37 +69,39 @@ pushad
             jmp gdt_code-gdt_start:sv16bpp_return32
         [bits 32]
         sv16bpp_return32:
-            mov ss,bp
+            mov ax,gdt_stack-gdt_start
+            mov ss,ax
             lidt [idtr]
         pop si
         pop fs
         pop gs
-        pop ds
         pop es
+        pop ds
         pop bp
-    sti
     cmp bx,4116h            ;确定是否成功设置
         jne set_video_16bpp_failure
     mov ebx,[video_phy_addr]
     cmp ebx,0
         je set_video_16bpp_failure
         
-    mov [br],dword br_16BPP
-    mov [video_addr],dword video_addr_16BPP
-    mov [draw_pixel],dword draw_pixel_16BPP
-    mov [rectangle],dword rectangle_16BPP
-    mov [clean_screen],dword clean_screen_16BPP
-    mov [print],dword print_16BPP      
+    mov dword [br],br_16BPP
+    mov dword [video_addr],video_addr_16BPP
+    mov dword [draw_pixel],draw_pixel_16BPP
+    mov dword [rectangle],rectangle_16BPP
+    mov dword [clean_screen],clean_screen_16BPP
+    mov dword [print],print_16BPP      
         %if serial_debug = 1
                 serial_print SDB_16BPP
         %endif
+    popf
     popad
 ret    
     set_video_16bpp_failure:
+    popf
     popad
     mov eax,1           ;返回失败
 ret
-
+section .text32
     br_16BPP:                     ;换行
         mov edx,[print_Y]
         mov ecx,[line_start]

@@ -1,10 +1,10 @@
-section .text
+;子程序
 %include "32_video.asm"     ;视频操作子程序
-%include "display_CPU.asm"
-%include "CPU_Intel.asm"
-%include "CPU_AMD.asm"
-%include 'Driver\Power\ACPI.asm'
-
+%include "Detect_CPU\CPU_Intel.asm"
+%include "Detect_CPU\CPU_AMD.asm"
+%include "Detect_CPU\CPU_VIA.asm"
+%include "Detect_CPU\CPU_Cyrix.asm"
+%include 'Driver\Power\Power.asm'
     serial_out:                 ;串口输出字符串,esi指向字符串
         push dx
         push ax

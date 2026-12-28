@@ -1,4 +1,3 @@
-section .text
 ;ASCII字模
 ;空格
     dq 0

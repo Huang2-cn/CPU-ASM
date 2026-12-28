@@ -1,3 +1,4 @@
+section .drv16
 window_lenth:       dd  0           ;用于窗口绘制
 line_start:         dd  21
 line_lenth:         dd  0
@@ -17,4 +18,5 @@ clean_screen:       dd  vfun_err
 print:              dd  vfun_err
 br:                 dd  vfun_err
 sel_bank:           dd  vfun_err
+section .text32
 %include "\Driver\Video\Window_data.asm"

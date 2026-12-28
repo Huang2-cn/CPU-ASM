@@ -1,12 +1,14 @@
+section .drv16
 load_driver_800_256:
 pushad
     cli
     push ds
     push es
-    push ss
+    push bp
     push gs
     push fs
     push si
+    mov bp,sp
     jmp gdt_code_16-gdt_start:set_video_800_256
     set_video_800_256:
     [bits 16]
@@ -19,13 +21,15 @@ pushad
         mov eax,cr0         ;临时回16位实模式
         and al,11111110b
         mov cr0,eax
-        jmp 100h:sv_800_256-main_32
+        jmp drv16_seg:sv_800_256-drv16_start
         sv_800_256:
             xor eax,eax     
             mov ds,ax
             mov fs,ax
             mov gs,ax
-            mov ss,ax        
+            mov ax,drv16_ss
+            mov ss,ax
+            mov sp,drv16_sp
             mov ax,90h         ;存储VESA信息的段基址
             mov es,ax
             lidt [real_mode_idtr]   ;前面保存了实模式的IDT
@@ -63,6 +67,7 @@ pushad
             int 10h
             ;务必保持bx不被破坏,用于检测是否调用成功
 
+            mov sp,bp
             lgdt [gdt_reg]
             mov eax,cr0         ;返回32位保护模式
             or eax,1
@@ -70,13 +75,15 @@ pushad
             jmp gdt_code-gdt_start:sv800_256_return32
         [bits 32]
         sv800_256_return32:
+            mov ax,gdt_stack-gdt_start
+            mov ss,ax
             lidt [idtr]
         pop si
         pop fs
         pop gs
-        pop ss
-        pop ds
+        pop bp
         pop es
+        pop ds
     sti
     cmp bx,103h            ;确定是否成功设置
         jne set_video_800_256_failure
@@ -88,12 +95,12 @@ pushad
     
         
     
-    mov [br],dword br_800
-    mov [video_addr],dword video_addr_800_256
-    mov [draw_pixel],dword draw_pixel_800_256
-    mov [rectangle],dword rectangle_800_256
-    mov [clean_screen],dword clean_screen_800_256
-    mov [print],dword print_800_256                
+    mov dword [br],br_800
+    mov dword [video_addr],video_addr_800_256
+    mov dword [draw_pixel],draw_pixel_800_256
+    mov dword [rectangle],rectangle_800_256
+    mov dword [clean_screen],clean_screen_800_256
+    mov dword [print],print_800_256                
         %if serial_debug = 1
                 mov esi,SDB_TEMP
                 call dword_hex 
@@ -108,7 +115,7 @@ ret
     mov eax,1           ;返回失败
 ret
 
-
+section .text32
 
     br_800:                     ;换行
         mov edx,[print_Y]

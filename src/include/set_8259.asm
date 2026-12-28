@@ -1,4 +1,3 @@
-section .text
     set_8259:
             call LIDTGATE       ;加载中断门
             mov al,00010001b    ;ICW1,边沿触发，级联，存在ICW4

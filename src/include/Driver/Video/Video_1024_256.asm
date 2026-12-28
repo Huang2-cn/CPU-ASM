@@ -1,3 +1,4 @@
+section .drv16
 load_driver_1024_256:
 pushad
     cli
@@ -7,7 +8,7 @@ pushad
     push gs
     push fs
     push si
-    mov bp,ss
+    mov bp,sp
     jmp gdt_code_16-gdt_start:set_video_1024_256
 set_video_1024_256:
     [bits 16]
@@ -20,13 +21,15 @@ set_video_1024_256:
         mov eax,cr0         ;临时回16位实模式
         and al,11111110b
         mov cr0,eax
-        jmp 100h:sv_1024_256-main_32
+        jmp drv16_seg:sv_1024_256-drv16_start
         sv_1024_256:
             xor eax,eax     
             mov ds,ax
             mov fs,ax
             mov gs,ax
-            mov ss,ax        
+            mov ax,drv16_ss
+            mov ss,ax
+            mov sp,drv16_sp
             mov ax,90h         ;存储VESA信息的段基址
             mov es,ax
             lidt [real_mode_idtr]   ;前面保存了实模式的IDT
@@ -54,6 +57,7 @@ set_video_1024_256:
             mov ax,4f03h ;检测当前显示模式
             int 10h
             
+            mov sp,bp
             lgdt [gdt_reg]
             mov eax,cr0         ;返回32位保护模式
             or eax,1
@@ -61,13 +65,14 @@ set_video_1024_256:
             jmp gdt_code-gdt_start:sv1024_256_return32
         [bits 32]
         sv1024_256_return32:
-            mov ss,bp
+            mov ax,gdt_stack-gdt_start
+            mov ss,ax
             lidt [idtr]
         pop si
         pop fs
         pop gs
-        pop ds
         pop es
+        pop ds
         pop bp
     sti
     cmp bx,4105h            ;确定是否成功设置
@@ -77,12 +82,12 @@ set_video_1024_256:
         je set_video_1024_256_failure
     call colorful_palette
     
-    mov [br],dword br_1024_256
-    mov [video_addr],dword video_addr_1024_256
-    mov [draw_pixel],dword draw_pixel_1024_256
-    mov [rectangle],dword rectangle_1024_256
-    mov [clean_screen],dword clean_screen_1024_256
-    mov [print],dword print_1024_256                
+    mov dword [br],br_1024_256
+    mov dword [video_addr],video_addr_1024_256
+    mov dword [draw_pixel],draw_pixel_1024_256
+    mov dword [rectangle],rectangle_1024_256
+    mov dword [clean_screen],clean_screen_1024_256
+    mov dword [print],print_1024_256                
         %if serial_debug = 1
                 serial_print SDB_1024_256C
         %endif
@@ -93,7 +98,7 @@ ret
     popad
     mov eax,1           ;返回失败
 ret
-
+section .text32
 
 
     br_1024_256:                     ;换行

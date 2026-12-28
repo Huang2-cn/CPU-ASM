@@ -1,4 +1,3 @@
-section .text
 colorful_palette:       ;想打世界计划了🤤🤤🤤
                         ;奏宝🤤🤤🤤，我的奏宝🤤🤤🤤
     mov esi,palette_data;此标号在palette_data.asm

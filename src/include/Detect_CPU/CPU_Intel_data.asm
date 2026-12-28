@@ -1,3 +1,6 @@
+Intel:              db  "GenuineIntel",0   
+Intel_BUGID:        db  "GenuineIotel",0 
+Intel_Corp:         db  "Intel",0
     ;CPU指令集
     ;ECX寄存器的
     Intel_function_ECX:
