@@ -23,6 +23,8 @@ shutdown_msg:   db 'CPU-ASM cannot power off your computer automatically,You can
     SDB_ACPIVER:    db   0,0,0ah,0dh,0
     SDB_XSDT:       db   "Found XSDT,Sign as:"
     SDB_XSDT_OEMID: db   6 dup (0),0ah,0dh,0
+    SDB_RSDT:       db   "Fallback to RSDT,Sign as",0
+    SDB_RSDT_OEMID: db   6 dup (0),0ah,0dh,0
     SDB_FADT:       db   "Found FADT,Sign as:"
     SDB_FADT_OEMID: db   6 dup (0),0ah,0dh,0
     SDB_DSDT:       db   "Found DSDT,Sign as:"

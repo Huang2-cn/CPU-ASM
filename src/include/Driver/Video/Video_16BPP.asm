@@ -102,6 +102,7 @@ ret
     mov eax,1           ;返回失败
 ret
 section .text32
+
     br_16BPP:                     ;换行
         mov edx,[print_Y]
         mov ecx,[line_start]
